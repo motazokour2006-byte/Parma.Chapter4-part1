@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>امتحان الفارماكولوجي 1 — الشابتر 4 (الجزء 2)</title>
+<style>
+:root{--bg:#f4f7f6;--card:#fff;--tx:#10201e;--mut:#5b6f6b;--bd:#d5e0de;--pr:#0f766e;--prt:#fff;--ok:#15803d;--okb:#dcfce7;--no:#b91c1c;--nob:#fee2e2;--sel:#ccfbf1}
+:root[data-theme=dark]{--bg:#0d1514;--card:#15201f;--tx:#e6f1ef;--mut:#92aaa6;--bd:#2a3d3b;--pr:#2dd4bf;--prt:#05211e;--ok:#4ade80;--okb:#12301d;--no:#f87171;--nob:#3a1717;--sel:#12403b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;line-height:1.6;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:720px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+h1{font-size:1.15rem;margin:0}
+h1 small{display:block;font-weight:400;color:var(--mut);font-size:.82rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h2{font-size:1rem;margin:0 0 10px}
+.chips,.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip,.seg button,.btn,.icon{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:8px 14px}
+.chip b{color:var(--pr);margin-inline-start:6px}
+.chip.on,.seg button.on{background:var(--pr);color:var(--prt);border-color:var(--pr)}
+.chip.on b{color:var(--prt)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border-radius:12px;padding:12px 18px;font-weight:600}
+.btn.pri{background:var(--pr);color:var(--prt);border-color:var(--pr);width:100%}
+.icon{border-radius:50%;width:40px;height:40px;padding:0;font-size:1.1rem}
+.hide{display:none!important}
+.bar{height:6px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--pr);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:.88rem}
+.q{direction:ltr;text-align:left;font-size:1.05rem;font-weight:600;margin:6px 0 14px}
+.opt{display:block;width:100%;direction:ltr;text-align:left;font:inherit;background:var(--card);color:var(--tx);border:1.5px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:9px;cursor:pointer}
+.opt.sel{background:var(--sel);border-color:var(--pr)}
+.opt.ok{background:var(--okb);border-color:var(--ok)}
+.opt.bad{background:var(--nob);border-color:var(--no)}
+.opt:disabled{cursor:default}
+.exp{background:var(--sel);border-radius:10px;padding:10px 12px;margin-top:6px;font-size:.95rem}
+.score{font-size:2.4rem;font-weight:700;color:var(--pr);text-align:center;margin:4px 0}
+.rv{border-top:1px solid var(--bd);padding:12px 0}
+.rv .q{font-size:.98rem;margin:0 0 6px}
+.rv p{margin:3px 0;font-size:.92rem}
+.rv .a{direction:ltr;text-align:left}
+.g{color:var(--ok)}.r{color:var(--no)}
+.tag{background:var(--pr);color:var(--prt);border-radius:6px;font-size:.72rem;padding:1px 7px;margin-inline-end:6px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1>الفارماكولوجي 1 — الشابتر 4 (الجزء 2)<small>الجهاز العصبي الودي: الأدوية المحاكية والمثبطة</small></h1>
+ <button class="icon" id="theme" aria-label="تبديل الوضع">◐</button>
+</header>
+
+<section id="setup">
+ <div class="card"><h2>الأقسام</h2><div class="chips" id="chips"></div></div>
+ <div class="card"><h2>عدد الأسئلة</h2><div class="seg" id="cnt"></div></div>
+ <div class="card"><h2>الوضع</h2><div class="seg" id="mode">
+  <button data-m="i" class="on">فوري: الإجابة مع الشرح مباشرة</button>
+  <button data-m="e">امتحان: النتيجة بالآخر</button></div></div>
+ <button class="btn pri" id="start">ابدأ</button>
+</section>
+
+<section id="quiz" class="hide">
+ <div class="meta"><span id="pos"></span><span id="sc"></span></div>
+ <div class="bar"><i id="pg"></i></div>
+ <div class="card">
+  <div id="ch" class="meta" style="margin-bottom:6px"></div>
+  <div class="q" id="qt"></div>
+  <div id="opts"></div>
+  <div class="exp hide" id="exp"></div>
+ </div>
+ <div class="row">
+  <button class="btn" id="quit">إنهاء</button>
+  <button class="btn pri" id="next" style="flex:1" disabled>التالي</button>
+ </div>
+</section>
+
+<section id="result" class="hide">
+ <div class="card"><div class="score" id="rs"></div><div class="meta" style="justify-content:center" id="rd"></div></div>
+ <div class="card"><h2>حسب القسم</h2><div id="byc"></div></div>
+ <div class="row" style="margin-bottom:12px">
+  <button class="btn" id="showAll">عرض كل الأسئلة</button>
+  <button class="btn" id="retryW">أعد الأسئلة الخاطئة</button>
+  <button class="btn pri" id="again" style="flex:1">اختبار جديد</button>
+ </div>
+ <div class="card"><h2 id="rvt">مراجعة الأخطاء</h2><div id="rv"></div></div>
+</section>
+</div>
+
+<script>
+const CH=["الجهاز الودي والمستقبلات","الكاتيكولامينات والتصنيف","ألفا أغونيست وألبيوترول وغير المباشرة","مضادات الودي: الإرغوت وحاصرات ألفا","حاصرات بيتا","المركزية والأعضاء والتحذيرات"];
+// [قسم, سؤال, الصحيحة, خطأ1, خطأ2, خطأ3, شرح, (اختياري) 1 = جديد]
+const Q=[
+// ===== 0: الجهاز الودي والمستقبلات =====
+[0,"What is the main neurotransmitter released at sympathetic postganglionic nerve endings?","Norepinephrine","Acetylcholine","Dopamine","Serotonin","الناقل الرئيسي للجهاز الودي هو النورإبينفرين."],
+[0,"Which hormone is released mainly from the adrenal medulla?","Epinephrine","Norepinephrine only","Cortisol","Acetylcholine","النخاع الكظري يفرز الإبينفرين بشكل رئيسي، أما الكورتيزول فمن القشرة."],
+[0,"The sympathetic nervous system has which outflow?","Thoracolumbar","Craniosacral","Cervical only","Sacral only","الخلايا قبل العقدية تخرج من الشوكي الصدري والقطني."],
+[0,"Where are sympathetic ganglia mainly located?","Near the spinal cord","Inside the target organ wall","In the brainstem","In the skin","العقد الودية قريبة من الحبل الشوكي، عكس نظير الودي."],
+[0,"Which heart effect results from sympathetic stimulation?","Faster rate and stronger contraction","Slower rate and slower AV conduction","Weaker contraction only","No change in rate","التحفيز الودي (β1) يزيد النبض وقوة الانقباض."],
+[0,"Sympathetic stimulation of the lungs causes:","Bronchodilation","Bronchoconstriction","Increased secretions","Pulmonary vasospasm only","β2 يسبب توسع القصبات."],
+[0,"Sympathetic stimulation of the eye causes:","Pupil dilation (mydriasis)","Miosis","Accommodation for near vision","Increased tear secretion","توسع الحدقة عبر α1 على العضلة الشعاعية للقزحية."],
+[0,"Which receptor mediates vasoconstriction, mydriasis and urinary sphincter contraction?","α1","α2","β1","β2","هذه من تأثيرات تفعيل مستقبل α1."],
+[0,"Where are α1 receptors found?","Vascular smooth muscle, iris radial muscle, bladder/prostate","Heart and kidney juxtaglomerular cells","Bronchi and uterus","Adipose tissue only","مواقع α1: العضلات الملساء الوعائية، القزحية، المثانة والبروستات."],
+[0,"Activation of presynaptic α2 receptors leads to:","Decreased norepinephrine release","Increased norepinephrine release","Increased heart rate","Bronchodilation","α2 قبل المشبكي يعمل كتغذية راجعة سلبية فيقلل تحرر NE."],
+[0,"Activation of α2 receptors in the pancreas causes:","Decreased insulin release","Increased insulin release","Increased glucagon only","No effect on insulin","تفعيل α2 في البنكرياس يقلل إفراز الإنسولين."],
+[0,"Where are β1 receptors mainly located?","Heart and kidney juxtaglomerular cells","Bronchi","Uterus","Skeletal muscle vessels","β1: القلب والخلايا المجاورة للكبيبة في الكلية."],
+[0,"β1 activation causes:","Increased heart rate, contractility, conduction and renin release","Bronchodilation and uterine relaxation","Lipolysis","Renal vasodilation","هذه هي تأثيرات β1، ولذلك حاصرات β1 تخفض الضغط."],
+[0,"Which effects follow β2 activation?","Bronchodilation, uterine relaxation, vasodilation, glycogenolysis","Increased renin release","Mydriasis and sphincter contraction","Decreased NE release","β2: القصبات، الرحم، أوعية العضلات الهيكلية، الكبد."],
+[0,"Which receptor causes liver glycogenolysis?","β2","α1","β1","D1","β2 في الكبد يحفز تحلل الجليكوجين."],
+[0,"Which receptor increases renin release?","β1","β2","α1","α2","β1 في الخلايا المجاورة للكبيبة."],
+[0,"Which receptor causes vasodilation of skeletal muscle vessels?","β2","α1","α2","β1","β2 يوسع أوعية العضلات الهيكلية."],
+[0,"β3 receptors in adipose tissue cause:","Lipolysis","Glycogenolysis","Vasoconstriction","Bronchodilation","β3: تحلل الدهون في النسيج الدهني، واسترخاء العضلة الدافعة في المثانة."],
+[0,"D1 receptor activation causes:","Renal and mesenteric vasodilation","Renal vasoconstriction","Bronchodilation","Mydriasis","D1 يوسع أوعية الكلية والمساريق."],
+[0,"Which of the following is NOT a typical sympathetic effect?","Increased GI motility","Bronchodilation","Pupil dilation","Increased heart rate","الودي يقلل حركة الجهاز الهضمي، وزيادتها من تأثير نظير الودي."],
+[0,"Sympathomimetic drugs often increase all of the following EXCEPT:","Nasal congestion","Heart rate","Blood pressure","Blood glucose","المحاكيات الودية تقلل احتقان الأنف ولا تزيده."],
+[0,"Sympatholytic drugs often cause:","Lower blood pressure and heart rate","Higher blood pressure and heart rate","Pupil dilation and tremor","Increased alertness","مثبطات الودي تخفض الضغط والنبض."],
+[0,"Which receptor type is on presynaptic nerve terminals, platelets and the CNS?","α2","β1","D1","β3","α2 موجود قبل المشبكي والجهاز العصبي المركزي والصفائح."],
+[0,"The sympathetic response is best described as:","Fight-or-flight","Rest-and-digest","Feed-and-breed","Sleep-and-repair","الودي هو استجابة القتال أو الهروب."],
+
+// ===== 1: الكاتيكولامينات والتصنيف =====
+[1,"Which of the following is a direct-acting sympathomimetic?","Phenylephrine","Ephedrine","Amphetamine","Methylphenidate","فينيليفرين يرتبط بالمستقبلات مباشرة، والبقية غير مباشرة أو مختلطة."],
+[1,"Which drug is an indirect/mixed-acting sympathomimetic?","Ephedrine","Dobutamine","Isoproterenol","Albuterol","الإيفيدرين مختلط: يحرر NE ويرتبط بالمستقبلات."],
+[1,"Indirect-acting sympathomimetics work by:","Increasing NE release or reducing its reuptake","Blocking adrenergic receptors","Inhibiting acetylcholinesterase","Blocking muscarinic receptors","غير المباشرة ترفع مستوى NE في المشبك."],
+[1,"Albuterol is classified as:","A direct-acting agonist","An indirect-acting agonist","A sympatholytic","A neuronal blocker","ألبيوترول يرتبط بمستقبلات β2 مباشرة."],
+[1,"Which is expected with increased sympathetic activity?","Less nasal congestion","Bradycardia","Miosis","Decreased blood pressure","من قاعدة التدريس: زيادة النبض والضغط وارتعاش وتوسع القصبات وقلة احتقان الأنف."],
+[1,"Epinephrine acts on which receptors?","α1, α2, β1 and β2","β2 only","α1 only","D1 and β3","الإبينفرين غير انتقائي ويؤثر على ألفا وبيتا."],
+[1,"Which is a medical indication of epinephrine?","Anaphylaxis","Hypertension","Benign prostatic hyperplasia","Migraine prophylaxis","من استطبابات الإبينفرين: الصدمة التحسسية، توقف القلب، الربو الشديد."],
+[1,"Which drug is added to local anesthetics to prolong their action?","Epinephrine","Propranolol","Atropine","Clonidine","الإبينفرين يضيق الأوعية فيبطئ امتصاص المخدر الموضعي."],
+[1,"Which is a toxicity of epinephrine?","Arrhythmia, severe hypertension, myocardial ischemia","Bradycardia and hypotension","Pulmonary edema only","Hypoglycemia only","فرط التحفيز القلبي والوعائي هو أخطر سمية."],
+[1,"Epinephrine helps in severe asthma mainly because of:","β2-mediated bronchodilation","α1-mediated vasoconstriction","D1 renal vasodilation","β3 lipolysis","توسع القصبات يتم عبر β2."],
+[1,"Norepinephrine is mainly used as:","A vasopressor in septic shock or severe hypotension","A bronchodilator in asthma","An antihypertensive","A mydriatic","النورإبينفرين رافع ضغط في الصدمة الإنتانية."],
+[1,"Which receptor profile fits norepinephrine?","Strong α1/α2, moderate β1, little β2","Strong β2 only","Strong β2 and weak α","Selective D1","النورإبينفرين ضعيف على β2 ولذلك لا يوسع القصبات بشكل مفيد."],
+[1,"Which agent has little β2 activity?","Norepinephrine","Epinephrine","Albuterol","Isoproterenol","النورإبينفرين قليل التأثير على β2."],
+[1,"Norepinephrine extravasation can cause:","Tissue necrosis","Hypoglycemia","Bronchospasm","Hyperkalemia","التسرب خارج الوريد يسبب نخر الأنسجة."],
+[1,"Which drug may be used for norepinephrine extravasation?","Phentolamine","Propranolol","Atropine","Albuterol","فينتولامين حاصر ألفا يعكس التضيق الوعائي الموضعي."],
+[1,"A typical adverse effect of norepinephrine is:","Severe hypertension with reflex bradycardia","Hypotension with tachycardia","Bronchospasm only","Hypoglycemia","ارتفاع الضغط الشديد يفعّل منعكساً يبطئ القلب."],
+[1,"Dopamine at low dose mainly causes:","D1-mediated renal vasodilation","α1 vasoconstriction","β2 bronchodilation","Mydriasis","الجرعة المنخفضة تفعل D1 فتوسع أوعية الكلية."],
+[1,"At high doses, dopamine causes:","α1 vasoconstriction","Only renal vasodilation","β2 bronchodilation","Bradycardia only","الجرعات العالية تفعل α1 وتضيق الأوعية."],
+[1,"Dopamine is used in:","Shock states and acute heart failure support","Anaphylaxis","BPH","Glaucoma","من استطبابات الدوبامين دعم حالات الصدمة وقصور القلب الحاد."],
+[1,"Dobutamine is predominantly:","A β1 agonist that increases contractility","An α1 agonist","A β2 blocker","A D1 antagonist","الدوبيوتامين يزيد قوة الانقباض عبر β1."],
+[1,"Dobutamine is indicated in:","Acute decompensated heart failure and cardiac stress testing","Nasal congestion","Asthma attacks","Migraine","هذه استطبابات الدوبيوتامين."],
+[1,"A key risk of dobutamine is:","Increased myocardial oxygen demand","Decreased heart rate","Bronchospasm","Severe hypoglycemia","يزيد استهلاك القلب للأكسجين ويسبب تسرع وعدم انتظام."],
+[1,"Which catecholamine can cause extravasation injury besides norepinephrine?","Dopamine","Albuterol","Propranolol","Methyldopa","الدوبامين أيضاً يسبب إصابة عند التسرب."],
+[1,"Which of these is a direct-acting agonist and a catecholamine?","Isoproterenol","Methylphenidate","Ephedrine","Amphetamine","إيزوبروتيرينول من الكاتيكولامينات المباشرة."],
+
+// ===== 2: ألفا أغونيست وألبيوترول وغير المباشرة =====
+[2,"Phenylephrine is a:","Selective α1 agonist","Selective β2 agonist","Nonselective β blocker","Central α2 agonist","فينيليفرين ينتقي α1."],
+[2,"Phenylephrine causes:","Vasoconstriction and mydriasis","Bronchodilation","Vasodilation","Miosis","تأثيرات α1."],
+[2,"Phenylephrine adverse effects include:","Hypertension, reflex bradycardia, headache","Hypotension and tachycardia","Hypoglycemia","Urinary incontinence","رفع الضغط يسبب بطء منعكس."],
+[2,"Which is used as a topical nasal decongestant?","Oxymetazoline","Albuterol","Prazosin","Clonidine","أوكسيميتازولين ألفا أغونيست موضعي."],
+[2,"Prolonged use of oxymetazoline can cause:","Rebound congestion (rhinitis medicamentosa)","Permanent bronchodilation","Hypoglycemia","Anaphylaxis","الاستعمال الطويل يعطي احتقاناً ارتدادياً."],
+[2,"Nasal decongestant sprays should be used:","Short term only","For months continuously","Only at night for life","Together with β blockers always","الاستخدام القصير يمنع الاحتقان الارتدادي."],
+[2,"Naphazoline is commonly used for:","Red eye relief","Hypertension","Asthma","Migraine prevention","نافازولين مزيل احتقان للعين والأنف."],
+[2,"Naphazoline products are dangerous if:","Swallowed by children","Stored in the fridge","Applied to the eye","Used once","البلع عند الأطفال خطير."],
+[2,"Albuterol is a:","Selective β2 agonist","Selective β1 agonist","α1 blocker","Muscarinic antagonist","ألبيوترول يفعّل β2 فيوسع القصبات."],
+[2,"Albuterol is mainly used as a:","Rescue bronchodilator in asthma and COPD","Long-term antihypertensive","Vasopressor in shock","Decongestant","هو موسع قصبات إسعافي."],
+[2,"Why is albuterol used in hyperkalemia?","It shifts potassium into cells","It increases potassium excretion in urine","It blocks potassium channels","It destroys potassium in blood","فعل β2 ينقل البوتاسيوم إلى داخل الخلايا."],
+[2,"Common side effects of albuterol include:","Tremor, nervousness, tachycardia, headache","Bradycardia and drowsiness","Constipation and dry mouth","Hypotension and edema","التأثيرات الودية المتوقعة."],
+[2,"Excessive albuterol use can cause:","Hypokalemia","Hyperkalemia","Hypernatremia","Hypercalcemia","يدفع البوتاسيوم للخلايا فيهبط في الدم."],
+[2,"Frequent need for albuterol suggests:","Uncontrolled disease requiring referral","The drug is working perfectly","Need to stop all medications","Allergy to the inhaler","الإفراط يعني أن المرض غير مضبوط ويحتاج تحويل."],
+[2,"Ephedrine acts by:","Mixed α/β agonism plus increased NE release","Blocking β receptors","Blocking muscarinic receptors","Inhibiting NE synthesis only","الإيفيدرين مختلط ويعمل فموياً."],
+[2,"Which side effect is associated with ephedrine?","Insomnia and urinary retention","Bradycardia and sedation","Hypoglycemia","Diarrhea","تحفيز مركزي وودي ويقلل التبول."],
+[2,"Ephedrine's use is limited because of:","Side effects and tolerance with repeated use","Lack of oral activity","Being an antagonist","Very low potency only","ذكر الشرائح التحمل والتأثيرات الجانبية."],
+[2,"Amphetamines are used in:","ADHD and narcolepsy","Hypertension","Asthma","Glaucoma","استطبابات الأمفيتامينات."],
+[2,"Which is a toxicity of amphetamines?","Hyperthermia, arrhythmia, seizures, psychosis","Hypothermia and bradycardia","Hypotension and sedation","Hypoglycemia only","سمية تحفيز مركزي وودي شديد."],
+[2,"Methylphenidate works by:","Blocking NE and dopamine reuptake","Blocking β receptors","Inhibiting MAO irreversibly only","Activating α2 centrally","هو منشط مركزي يمنع إعادة الامتصاص."],
+[2,"Which side effect is typical of methylphenidate?","Decreased appetite and weight loss","Weight gain and sedation","Bradycardia","Hypotension","من أعراضه الأرق وفقدان الشهية."],
+[2,"A patient on a sympathomimetic reports chest pain. The technician should:","Refer immediately","Reassure and continue","Double the dose","Advise taking it with food","ألم الصدر علامة خطر تحول فوراً."],
+[2,"Which is a common sympathomimetic adverse effect?","Tremor","Bradycardia","Drowsiness","Constipation","الرجفان والعصبية والأرق وخفقان القلب شائعة."],
+[2,"Which is a serious toxicity of sympathomimetics?","Tachyarrhythmias","Bradyarrhythmias only","Hypothermia","Hypoglycemia only","من السمية الجدية: اضطراب النظم، النوبات، فرط الحرارة، الذهان."],
+[2,"Methamphetamine use is described as:","Highly restricted","Over-the-counter","First-line for asthma","Used as a decongestant","استعماله مقيد جداً."],
+
+// ===== 3: مضادات الودي: الإرغوت وحاصرات ألفا =====
+[3,"The main idea of sympatholytic drugs is to:","Reduce sympathetic receptor activation","Increase NE release","Block muscarinic receptors","Increase acetylcholine","مثبطات الودي تقلل تفعيل المستقبلات الودية."],
+[3,"Alpha blockers prevent:","Vasoconstriction","Bronchodilation","Cardiac stimulation","Salivation","حاصرات ألفا تمنع التضيق الوعائي."],
+[3,"Beta blockers prevent:","Cardiac stimulation and bronchodilation","Vasoconstriction only","Pupil constriction","Gastric acid secretion","حاصرات بيتا تمنع تحفيز القلب وتوسع القصبات."],
+[3,"Expected effects of sympatholytics:","Lower BP, slower pulse, less tremor/palpitations","Higher BP and faster pulse","Mydriasis and tremor","Hyperglycemia","هذه التأثيرات المتوقعة."],
+[3,"Main risks of sympatholytics include:","Orthostatic hypotension, bradycardia, bronchospasm with nonselective β blockers","Hypertensive crisis only","Hyperthermia","Insomnia only","من أهم المخاطر."],
+[3,"Which monitoring is most important with sympatholytics?","Blood pressure and pulse","Serum calcium only","Vision only","Urine color only","المراقبة: الضغط، النبض، الدوخة، أعراض التنفس."],
+[3,"Neuronal or central blockers work by:","Reducing NE storage/release or CNS sympathetic outflow","Blocking only β1 receptors","Activating muscarinic receptors","Increasing NE reuptake blockade","هذه الفئة تقلل إشارة النورإبينفرين."],
+[3,"Ergotamine acts mainly at:","Serotonin and α-adrenergic receptors","β2 receptors only","Muscarinic receptors","Dopamine D1 only","الإرغوتامين له نشاط على السيروتونين وألفا."],
+[3,"Ergotamine is used for:","Acute migraine treatment","Asthma","BPH","Shock","علاج النوبة الحادة للشقيقة."],
+[3,"The major toxicity of ergot alkaloids is:","Vasospasm","Vasodilation","Bronchospasm only","Hypoglycemia","التضيق الوعائي الشديد هو أهم سمية."],
+[3,"Ergotamine is contraindicated with:","Strong CYP3A4 inhibitors","Antacids","Vitamin C","Paracetamol","مثبطات CYP3A4 القوية ترفع مستواه وتزيد التضيق الوعائي."],
+[3,"Ergotamine is contraindicated in:","Pregnancy and vascular disease","Anemia","Mild headache","Osteoporosis","ممنوع في الحمل وأمراض الأوعية."],
+[3,"Ergometrine is used for:","Postpartum hemorrhage due to uterine atony","Migraine prevention","Hypertension","Asthma","منشط قوي للرحم."],
+[3,"Ergometrine should be avoided in:","Severe hypertension or preeclampsia","Postpartum bleeding","Uterine atony","Nausea","يرفع الضغط ويسبب تضيق الأوعية."],
+[3,"Phentolamine is:","A reversible nonselective α blocker","An irreversible nonselective α blocker","A selective α1 blocker","A β1 blocker","فينتولامين عكوس وغير انتقائي."],
+[3,"Phenoxybenzamine is:","An irreversible nonselective α blocker","A reversible β blocker","A selective α1 blocker","A central α2 agonist","فينوكسي بنزامين غير عكوس وأثره طويل."],
+[3,"Phentolamine is used for:","Pheochromocytoma crisis and catecholamine extravasation","Asthma","Migraine prevention","Heart failure","استخداماته: أزمة ورم القواتم وتسرب الكاتيكولامينات."],
+[3,"Phenoxybenzamine is used for:","Preoperative management of pheochromocytoma","Rescue bronchodilation","Anaphylaxis","ADHD","يستخدم قبل جراحة ورم القواتم."],
+[3,"Nonselective α blockers can cause reflex tachycardia because:","Vasodilation lowers BP and triggers a baroreceptor reflex","They stimulate β1 directly","They block muscarinic receptors","They inhibit renin","انخفاض الضغط ينشط المنعكس فيسرع القلب."],
+[3,"Which is a side effect of phenoxybenzamine?","Long-lasting orthostatic hypotension","Hypertension","Bronchospasm","Hyperkalemia","تأثير طويل بسبب الارتباط غير العكوس."],
+[3,"Prazosin is a:","Selective α1 blocker","Nonselective α blocker","β1 blocker","Central α2 agonist","برازوسين انتقائي على α1."],
+[3,"Prazosin is known for:","First-dose syncope","First-dose bronchospasm","First-dose hyperglycemia","First-dose seizures","الإغماء بعد الجرعة الأولى بسبب هبوط الضغط الانتصابي."],
+[3,"Why are α1 blockers useful in BPH?","They relax prostate and bladder-neck smooth muscle","They shrink the prostate permanently","They block androgen synthesis","They increase bladder contraction","استرخاء العضلات الملساء يحسن تدفق البول."],
+[3,"Which α1 blocker is counselled to be taken first dose at bedtime?","Terazosin","Phentolamine","Phenoxybenzamine","Labetalol","نصيحة لتخفيف الدوخة بعد الجرعة الأولى."],
+[3,"Doxazosin is used in:","BPH and sometimes hypertension","Asthma","Migraine prophylaxis","Pheochromocytoma only","استطبابها."],
+[3,"A caution with doxazosin counselling is:","Falls due to orthostatic hypotension","Hyperglycemia","Photosensitivity only","Hair loss","الوقوف المفاجئ قد يسبب الدوخة والسقوط."],
+
+// ===== 4: حاصرات بيتا =====
+[4,"Beta blockers reduce the effects of:","Epinephrine and norepinephrine at β receptors","Acetylcholine at M receptors","Dopamine at D1 receptors only","Histamine","هذا تعريفها."],
+[4,"Main cardiac effects of β blockers:","↓ HR, ↓ contractility, ↓ AV conduction, ↓ renin","↑ HR and ↑ renin","↑ contractility","↑ AV conduction","كلها تخفيضات."],
+[4,"Which is NOT a common indication of β blockers?","Anaphylaxis","Hypertension","Angina","Post-MI protection","الإبينفرين هو علاج الأنافيلاكسيس، وحاصرات بيتا قد تضعف استجابته."],
+[4,"Nonselective β blockers are risky in:","Asthma and COPD","Hypertension","Angina","Migraine","حصر β2 يسبب تشنجاً قصبياً."],
+[4,"All β blockers can:","Cause bradycardia and mask hypoglycemia symptoms","Raise heart rate","Cause bronchodilation","Raise blood glucose acutely","من الأمور المشتركة بين كلها."],
+[4,"Which is the prototype nonselective β blocker?","Propranolol","Metoprolol","Atenolol","Labetalol","بروبرانولول النموذج الأولي."],
+[4,"Propranolol is:","Lipophilic with CNS penetration","Hydrophilic with renal elimination","β1 selective","An α1 selective blocker","لذلك يسبب آثاراً مركزية."],
+[4,"Propranolol uses include:","Hypertension, angina, arrhythmias, tremor, migraine prevention","Anaphylaxis","BPH","Shock","استطباباته كثيرة."],
+[4,"CNS effects of propranolol include:","Depression and nightmares","Euphoria","Mania only","Hallucinogenic effects","من أعراضه المركزية."],
+[4,"Propranolol may relieve which hyperthyroid symptoms?","Tremor and palpitations","Weight gain","Cold intolerance","Bradycardia","يخفف الأعراض الودية لفرط الدرقية."],
+[4,"Nadolol is:","Long-acting, nonselective, with less CNS penetration","Short-acting β1 selective","α1 selective","Cardioselective","نادولول طويل المفعول وغير انتقائي."],
+[4,"Nadolol requires attention to:","Renal dose adjustment","Hepatic activation only","CYP3A4 only","Vitamin K","يخرج عبر الكلية."],
+[4,"Timolol is available as:","An ophthalmic solution for glaucoma","A nasal spray","A rescue inhaler","A patch only","استخدام موضعي للعين."],
+[4,"Topical timolol can still cause:","Bradycardia and bronchospasm","Hypertension","Tachycardia","Hyperglycemia","ينتج امتصاص جهازي."],
+[4,"Which is a β1-selective blocker?","Metoprolol","Propranolol","Nadolol","Timolol","ميتوبرولول و أتينولول انتقائيان لـ β1."],
+[4,"Which is NOT a cardioselective β blocker?","Nadolol","Metoprolol","Atenolol","None of these are cardioselective","نادولول غير انتقائي."],
+[4,"Selectivity of β1 blockers:","Decreases at high doses","Increases at high doses","Is absolute at all doses","Is lost at low doses","الانتقائية تنخفض عند الجرعات العالية."],
+[4,"Atenolol is:","Hydrophilic with renal elimination","Lipophilic with hepatic elimination","Nonselective","A mixed α/β blocker","ويحتاج تعديلاً في القصور الكلوي."],
+[4,"Atenolol side effects include:","Bradycardia, fatigue, cold extremities","Tachycardia","Dry cough","Hyperkalemia","من أعراضه برودة الأطراف."],
+[4,"Metoprolol is available as:","Immediate and extended release forms","Eye drops only","Inhalers only","Topical gels only","مع تحذير في الربو والسكري."],
+[4,"Labetalol is:","A β blocker with α1-blocking activity","A pure α1 blocker","A central α2 agonist","β1 agonist","حاصر مختلط."],
+[4,"Labetalol is used in:","Hypertensive emergencies and pregnancy hypertension","Asthma attacks","Anaphylaxis","BPH only","استطبابات لابيتالول."],
+[4,"A side effect of labetalol is:","Orthostatic hypotension","Hypertension","Tachycardia only","Hyperglycemia","بسبب حصر α1."],
+[4,"Carvedilol blocks:","β1, β2 and α1","β1 only","α2 only","M3","حاصر مختلط."],
+[4,"Carvedilol is used in:","Heart failure and post-MI LV dysfunction","Asthma","Glaucoma","Migraine acute treatment","استطباباتها."],
+[4,"Early in heart-failure therapy, carvedilol may cause:","Fluid retention","Dehydration","Hypoglycemia","Hyperkalemia","ذكرت الشرائح احتباس السوائل في البداية."],
+[4,"Abrupt withdrawal of a β blocker can cause:","Withdrawal tachycardia and angina","Bradycardia only","Hypotension only","No effect","لا يجب إيقافها فجأة إلا بتعليمات."],
+[4,"Severe β blocker overdose may require:","Atropine, glucagon, vasopressors, high-dose insulin","Propranolol","Phenoxybenzamine","Albuterol only","هذه خيارات علاج التسمم."],
+[4,"Common β blocker adverse effects include:","Bradycardia, fatigue, dizziness, cold hands/feet","Tachycardia and insomnia only","Mydriasis","Hair growth","وأيضاً اضطراب النوم والخلل الجنسي."],
+[4,"Why can β blockers mask hypoglycemia in diabetics?","They hide tachycardia and tremor warning signs","They raise insulin levels","They lower glucose directly","They destroy glucagon","تخفي الأعراض الودية كالخفقان."],
+
+// ===== 5: المركزية والأعضاء والتحذيرات =====
+[5,"Methyldopa is converted to:","α-methylnorepinephrine","Epinephrine","Dopamine","Serotonin","وهو ناهض α2 مركزي."],
+[5,"Methyldopa lowers BP by:","Reducing sympathetic outflow via central α2 stimulation","Blocking β1 receptors","Blocking α1 receptors","Inhibiting ACE","التأثير مركزي."],
+[5,"A classic use of methyldopa is:","Hypertension in pregnancy","Asthma","Migraine","Glaucoma","استخدام كلاسيكي."],
+[5,"A distinctive adverse effect of methyldopa is:","Hemolytic anemia with positive Coombs test","Hyperkalemia","Tendon rupture","Gingival hyperplasia","وأيضاً سمية كبدية وتهدئة."],
+[5,"Clonidine is a:","Central α2 agonist","Peripheral α1 blocker","β1 blocker","Muscarinic blocker","ينقص التدفق الودي المركزي."],
+[5,"Abrupt clonidine withdrawal can cause:","Rebound hypertension","Hypotension","Bronchospasm","Hyperglycemia only","لذلك يجب تقليل الجرعة تدريجياً."],
+[5,"Common side effects of clonidine:","Dry mouth, sedation, constipation, bradycardia","Tachycardia and insomnia","Diarrhea","Mydriasis","هذه المعروفة."],
+[5,"Clonidine is used in:","Hypertension, withdrawal symptoms, ADHD","Anaphylaxis","BPH","Shock","استطبابات كلونيدين."],
+[5,"Guanfacine is a:","Central α2A agonist with longer action","Peripheral β2 agonist","α1 blocker","β blocker","أطول مفعول."],
+[5,"Guanfacine is used for:","ADHD and hypertension in some settings","Asthma","Glaucoma","Migraine attacks","وأعراضه: تهدئة وبطء."],
+[5,"Guanfacine should be:","Tapered to avoid rebound symptoms","Stopped suddenly","Doubled if missed","Taken with grapefruit","يجب التدرج في الإيقاف."],
+[5,"Parasympathetic stimulation of the heart causes:","Slower HR and AV conduction","Faster HR","Stronger contraction","No effect","هذا عكس الودي."],
+[5,"Atropine will:","Increase heart rate","Decrease heart rate","Cause bronchoconstriction","Cause miosis","مضاد مسكاريني يزيل تأثير المبهم."],
+[5,"Parasympathetic stimulation in the lungs causes:","Bronchoconstriction and secretions","Bronchodilation","Decreased secretions","No effect","نظير الودي يضيق القصبات."],
+[5,"Parasympathetic stimulation in the eye causes:","Miosis and accommodation","Mydriasis","Exophthalmos","No effect","الودي يسبب توسع الحدقة."],
+[5,"Antimuscarinics in the eye cause:","Mydriasis and cycloplegia","Miosis","Accommodation","Increased tear production","شلل التكيف وتوسع الحدقة."],
+[5,"Antimuscarinics in GI/GU cause:","Constipation and urinary retention","Diarrhea","Increased urination","Increased motility","حصر المسكاريني يقلل الحركة."],
+[5,"α1 blockers help BPH patients by:","Improving urinary flow","Causing urinary retention","Increasing bladder contraction","Reducing prostate hormone","يخفف انسداد عنق المثانة."],
+[5,"Ipratropium and albuterol both open airways but through:","Different mechanisms","The same mechanism","β2 blockade","Direct histamine blockade","ألبيوترول ناهض β2 وإيبراتروبيوم مضاد مسكاريني."],
+[5,"Antimuscarinics should be used with caution in:","Narrow-angle glaucoma","Hypotension","Hypothyroidism","Mild anemia","وكذلك احتباس البول وتضخم البروستات."],
+[5,"Which is also a caution for antimuscarinics?","Urinary retention/BPH","Diarrhea","Hypoglycemia","Bradycardia","وكذلك الإمساك الشديد والخرف."],
+[5,"Beta blockers require caution in patients with:","Asthma/COPD, slow pulse, heart block","Mild acne","Seasonal allergy only","Iron deficiency","وأيضاً قصور القلب المتفاقم والسكري."],
+[5,"Sympathomimetics require caution in:","Uncontrolled hypertension, arrhythmia, hyperthyroidism","Hypotension only","Hypothyroidism","Low sodium","وتعاطي المنبهات والإفراط ببخاخ الأنف."],
+[5,"A patient using organophosphate insecticide shows sweating, salivation, diarrhea, pinpoint pupils and breathing trouble. Which drug class mimics this?","Cholinesterase inhibitors","Antimuscarinics","β blockers","α1 blockers","فرط التحفيز الكولينيرجي من تثبيط الكولين استريز."],
+[5,"A patient on oxybutynin has dry mouth, constipation, blurred vision and difficulty urinating. Which receptors are blocked?","Muscarinic","Nicotinic","β2","α1","أوكسيبيوتينين مضاد مسكاريني."],
+[5,"A patient with asthma asks about a nonselective β blocker. The main concern is:","Bronchospasm","Hypoglycemia only","Hyperkalemia","Photosensitivity","يجب الإحالة للصيدلاني."],
+[5,"Receptor selectivity predicts:","Effects, uses, side effects and toxicity","Only price","Only the color of tablets","Only drug interactions","من النقاط الرئيسية للشابتر."],
+[5,"The technician's role with red flag symptoms is to:","Recognize, document and refer to the pharmacist","Treat independently","Ignore","Change the dose","هذا دور الفني."],
+[5,"Parasympatholytics block:","Muscarinic activity","Adrenergic receptors","Nicotinic receptors only","Dopamine receptors","مضادات نظير الودي (الأنتيمسكارينيك) تحصر المستقبلات المسكارينية، بينما مثبطات الودي تحصر المستقبلات الأدرينالية."],
+
+// ===== دفعة إضافية: 0 =====
+[0,"Sympathetic preganglionic neurons arise from:","Thoracic and lumbar spinal cord","Brainstem nuclei","Sacral spinal cord","Cervical ganglia only","المنشأ صدري قطني (thoracolumbar).",1],
+[0,"Sympathetic postganglionic fibers:","Spread widely to organs and blood vessels","Reach only the heart","Reach only the eye","Are absent in blood vessels","الانتشار الواسع يفسر التأثير العام لاستجابة القتال أو الهروب.",1],
+[0,"Which receptor mediates uterine relaxation?","β2","α1","β1","D1","β2 يرخي الرحم ويوسع القصبات.",1],
+[0,"Which receptor is found on platelets?","α2","β1","β2","D1","α2 موجود على الصفائح والبنكرياس والنهايات قبل المشبكية.",1],
+[0,"Sympathetic stimulation affects metabolism by:","Mobilizing energy","Storing energy","Lowering blood glucose","Decreasing lipolysis","الودي يحرك الطاقة: تحلل الجليكوجين وتحلل الدهون.",1],
+[0,"Sympathetic effect on blood vessels is:","Vasoconstriction or vasodilation depending on receptor type","Always vasoconstriction","Always vasodilation","No effect","α1 يضيق، β2 يوسع.",1],
+[0,"Which receptor relaxes the bladder detrusor muscle?","β3","α1","α2","D1","β3 في المثانة يرخي العضلة الدافعة.",1],
+[0,"Which receptor is found in renal and mesenteric vessels?","D1","β1","α2","β3","D1 في أوعية الكلية والمساريق.",1],
+[0,"Which receptor increases AV conduction?","β1","β2","α2","D1","β1 يزيد النبض وقوة الانقباض والتوصيل.",1],
+[0,"Which receptor contracts the bladder neck and prostate smooth muscle?","α1","β2","β3","α2","لذلك حاصرات α1 تفيد في تضخم البروستات.",1],
+[0,"Which of the following is a pharmacy interpretation of sympathomimetics?","Increase alertness, heart rate, BP, tremor and glucose","Decrease heart rate and blood pressure","Cause miosis","Cause bradycardia","من الشريحة: المحاكيات الودية ترفع اليقظة والنبض والضغط والرجفان والسكر.",1],
+[0,"Which organ response is mediated by α1 in the eye?","Mydriasis","Miosis","Accommodation","Tear secretion","α1 على العضلة الشعاعية للقزحية.",1],
+
+// ===== 1 =====
+[1,"All of the following are direct-acting agonists EXCEPT:","Methylphenidate","Epinephrine","Dobutamine","Albuterol","ميثيلفينيديت غير مباشر.",1],
+[1,"Which pair are indirect/mixed-acting?","Ephedrine and amphetamine","Dopamine and dobutamine","Epinephrine and norepinephrine","Phenylephrine and albuterol","الإيفيدرين والأمفيتامين يحرران NE.",1],
+[1,"Epinephrine is used in:","Cardiac arrest","BPH","Migraine prevention","Glaucoma","من استطبابات الإبينفرين.",1],
+[1,"Common side effects of epinephrine include:","Tachycardia, palpitations, anxiety, tremor","Bradycardia and sedation","Constipation","Hypotension only","تأثيرات ودية متوقعة.",1],
+[1,"Norepinephrine is NOT useful as a bronchodilator because it has:","Little β2 activity","Strong β2 activity","No α activity","Only D1 activity","ضعيف على β2.",1],
+[1,"Epinephrine and norepinephrine are described as:","High-alert drugs with strong cardiovascular effects","Safe OTC drugs","Weak CNS stimulants","Antimuscarinics","تحتاج حذراً شديداً.",1],
+[1,"Dopamine's effects are:","Dose-dependent","Always the same","Only renal","Only bronchial","كل جرعة تفعل مستقبلات مختلفة: D1 ثم β1 ثم α1.",1],
+[1,"Common adverse effects of dopamine include:","Tachycardia, arrhythmias, nausea, hypertension","Bradycardia and hypotension","Sedation","Constipation","وأيضاً إصابة التسرب.",1],
+[1,"Dobutamine mainly increases:","Cardiac contractility","Bronchodilation","Urinary retention","Pupil size","β1 انتقائي نسبياً.",1],
+[1,"Which agent is used in cardiac stress testing?","Dobutamine","Norepinephrine","Phenylephrine","Albuterol","يحاكي جهد القلب.",1],
+[1,"Which drug is a direct-acting agonist used for asthma?","Albuterol","Ephedrine","Amphetamine","Methylphenidate","ألبيوترول β2 مباشر.",1],
+[1,"In extravasation of a vasoconstrictor catecholamine, the risk is:","Local tissue necrosis","Hypoglycemia","Bronchospasm","Hyperkalemia","نقص التروية الموضعي.",1],
+
+// ===== 2 =====
+[2,"Xylometazoline is similar to oxymetazoline as a:","Topical α agonist nasal decongestant","β blocker","Central α2 agonist","Muscarinic antagonist","نفس الفئة والمخاطر.",1],
+[2,"Phenylephrine is also used as a:","Mydriatic","Miotic","Bronchodilator","Antiemetic","تفعيل α1 في القزحية.",1],
+[2,"Phenylephrine requires caution in:","Cardiovascular disease","Mild cold","Eczema","Anemia","يرفع الضغط.",1],
+[2,"Oxymetazoline overuse may also cause:","Systemic hypertension","Hypoglycemia","Bradycardia only","Diarrhea","وأيضاً تهيج موضعي.",1],
+[2,"Naphazoline overuse can cause:","Rebound redness and congestion","Permanent miosis","Hyperkalemia","Bradycardia only","احتقان ارتدادي.",1],
+[2,"A throat irritation side effect is typical of:","Albuterol","Prazosin","Clonidine","Labetalol","من أعراض ألبيوترول الشائعة.",1],
+[2,"Excess albuterol may cause:","Tachyarrhythmia","Hyperkalemia","Bradycardia","Sedation","وكذلك نقص البوتاسيوم.",1],
+[2,"Historically, ephedrine was used as:","Nasal decongestant, bronchodilator, for hypotension","Antihypertensive","Anticoagulant","Antiemetic","واستعماله اليوم محدود.",1],
+[2,"Amphetamine adverse effects include:","Insomnia, appetite loss, ↑BP/HR, dependence","Sedation and bradycardia","Hypotension","Constipation","وأيضاً الهياج.",1],
+[2,"Methylphenidate carries a risk of:","Misuse","Hyperkalemia","Hypotension","Bradycardia","استعماله خاضع لرقابة.",1],
+[2,"Refer a patient on a sympathomimetic if they report:","Severe headache, fainting or very fast pulse","Mild dry lips","Slight thirst","Mild hunger","علامات خطر.",1],
+[2,"Severe sympathomimetic toxicity may cause:","Stroke","Hypothermia","Bradycardia only","Hypoglycemia only","من سمية الودي الشديدة.",1],
+
+// ===== 3 =====
+[3,"Phentolamine side effects include:","Orthostatic hypotension, reflex tachycardia, nasal congestion","Hypertension","Bronchospasm","Bradycardia","من تأثيرات حصر α.",1],
+[3,"Ergotamine adverse effects include:","Nausea/vomiting, vasospasm, hypertension","Hypotension","Diarrhea","Hypoglycemia","وكذلك التضيق الوعائي.",1],
+[3,"Ergometrine side effects include:","Coronary vasospasm and uterine cramping","Bronchodilation","Sedation","Bradycardia only","وارتفاع الضغط.",1],
+[3,"Ergot alkaloids show:","Partial agonist/antagonist activity","Pure antagonist activity only","Pure agonist at β2","No receptor activity","نشاط جزئي على ألفا والسيروتونين.",1],
+[3,"Ergonovine is another name for:","Ergometrine","Ergotamine","Phentolamine","Prazosin","اسمان لنفس الدواء.",1],
+[3,"Which α blocker has a longer duration due to irreversible binding?","Phenoxybenzamine","Phentolamine","Prazosin","Labetalol","غير عكوس.",1],
+[3,"Which drug is selective for α1 receptors?","Prazosin","Phentolamine","Phenoxybenzamine","Propranolol","برازوسين انتقائي.",1],
+[3,"Prazosin adverse effects include:","Orthostatic hypotension, dizziness, headache","Hypertension","Dry cough","Bronchospasm","وكذلك تسرع القلب المنعكس.",1],
+[3,"Terazosin is used for:","Hypertension and BPH","Asthma","Migraine","Shock","α1 طويل المفعول.",1],
+[3,"A good counselling tip for α1 blockers is to:","Rise slowly from sitting or lying","Take on an empty stomach only","Avoid water","Double the first dose","لتقليل هبوط الضغط الانتصابي.",1],
+[3,"Pheochromocytoma is a tumor that:","Secretes catecholamines","Secretes insulin","Blocks α receptors","Reduces NE","لذلك تستخدم حاصرات α.",1],
+[3,"Doxazosin may cause:","Edema","Hyperglycemia","Alopecia","Tinnitus","وأيضاً دوخة وسقوط.",1],
+
+// ===== 4 =====
+[4,"β blockers lower blood pressure partly by:","Decreasing renin release","Increasing renin release","Increasing heart rate","Vasoconstriction","β1 في الكلية.",1],
+[4,"Which β blocker is used in heart failure?","Carvedilol","Timolol","Nadolol","Propranolol only","بتحديد الأدوية الملائمة.",1],
+[4,"Metoprolol is used in:","Post-MI protection","Anaphylaxis","BPH","Shock","وكذلك الذبحة والارتفاع.",1],
+[4,"Metoprolol requires caution in:","Asthma/COPD and diabetes","Anemia","Hypothyroidism","Gout","بسبب الانتقائية المحدودة وإخفاء نقص السكر.",1],
+[4,"Labetalol has a risk of:","Bronchospasm","Hyperkalemia","Hyperthermia","Photosensitivity","وأيضاً دوخة وبطء.",1],
+[4,"Carvedilol is described with:","Antioxidant properties","Muscarinic blockade","Central α2 agonism","β2 agonism","ذكرتها الشريحة.",1],
+[4,"Which pair are both nonselective β blockers?","Propranolol and nadolol","Metoprolol and atenolol","Labetalol and atenolol","Carvedilol and metoprolol","غير الانتقائية: بروبرانولول، نادولول، تيمولول.",1],
+[4,"β blockers reduce myocardial oxygen demand by:","Lowering heart rate and contractility","Raising heart rate","Dilating bronchi","Raising renin","لذلك تفيد في الذبحة.",1],
+[4,"A β blocker should not be stopped suddenly unless:","Instructed by the prescriber","The patient feels well","It is the weekend","The tablet changes color","للتجنب أعراض الانسحاب.",1],
+[4,"Serious β blocker risks include:","Severe bradycardia/heart block and hypotension","Hypertension","Tachycardia","Hypoglycemia only","وتفاقم قصور القلب.",1],
+[4,"Sexual dysfunction is a:","Common β blocker adverse effect","Rare side effect of albuterol only","Feature of epinephrine","Feature of dopamine","ذكرت ضمن الأعراض الشائعة.",1],
+[4,"Timolol is used for:","Glaucoma (topical)","BPH","Migraine attacks","Asthma","نادراً للضغط.",1],
+
+// ===== 5 =====
+[5,"Methyldopa commonly causes:","Sedation and dry mouth","Hypertension","Mydriasis","Tachycardia","وكذلك أنيميا انحلالية.",1],
+[5,"Guanfacine side effects include:","Sedation, fatigue, hypotension, bradycardia","Tachycardia and insomnia","Diarrhea","Mydriasis","وتؤخذ بتدرج.",1],
+[5,"Blocking the sympathetic effect on the heart with β blockers:","Decreases heart rate","Increases heart rate","Causes bronchodilation","Causes mydriasis","عكس الودي.",1],
+[5,"Sympathetic stimulation in GI/GU tends to:","Reduce GI motility and cause urinary retention","Increase motility","Increase urination","Cause diarrhea","نظير الودي يفعل العكس.",1],
+[5,"Beta blockers are cautioned in diabetics because of:","Masked hypoglycemia symptoms","Hyperkalemia","Vitamin deficiency","Hypertension","تخفي أعراض نقص السكر.",1],
+[5,"Antimuscarinics are cautioned in:","Dementia/delirium risk and heat illness","Hypothyroidism","Anemia","Gout","وأيضاً الانسداد المعوي.",1],
+[5,"Overuse of nasal sprays is a caution for:","Sympathomimetics","Antimuscarinics","β blockers","Ergot alkaloids","احتقان ارتدادي.",1],
+[5,"Parasympathomimetics:","Increase cholinergic activity","Block muscarinic receptors","Block adrenergic receptors","Increase NE","عكس مضادات المسكارين.",1],
+[5,"Sympathomimetics:","Activate adrenergic pathways","Block adrenergic pathways","Block muscarinic receptors","Reduce NE","لب الشابتر.",1],
+[5,"Sympatholytics:","Block receptors or reduce NE signaling","Increase NE signaling","Increase cholinergic activity","Block nicotinic receptors","هذه الأخيرة تعريف مثبطات الودي.",1],
+[5,"The two ANS divisions often produce:","Opposite effects on organs","Identical effects","No effect","Only CNS effects","الودي ونظير الودي.",1],
+[5,"The technician documents red flags and:","Refers clinical concerns to the pharmacist","Prescribes","Adjusts doses","Ignores minor signs","دور الفني.",1]
+];
+
+const $=id=>document.getElementById(id);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let sel=new Set(CH.map((_,i)=>i)),N=20,mode="i",run=[],idx=0,ans=[],lastSet=null,showAllRv=false;
+
+// ثيم
+const root=document.documentElement;
+if(matchMedia("(prefers-color-scheme: dark)").matches)root.dataset.theme="dark";
+$("theme").onclick=()=>{root.dataset.theme=root.dataset.theme==="dark"?"light":"dark"};
+
+// الإعداد
+function buildChips(){
+  $("chips").innerHTML="";
+  const all=document.createElement("button");all.className="chip"+(sel.size===CH.length?" on":"");
+  all.innerHTML="الكل<b>"+Q.length+"</b>";
+  all.onclick=()=>{sel=sel.size===CH.length?new Set():new Set(CH.map((_,i)=>i));buildChips()};
+  $("chips").appendChild(all);
+  CH.forEach((n,i)=>{
+    const c=Q.filter(q=>q[0]===i).length;
+    const b=document.createElement("button");b.className="chip"+(sel.has(i)?" on":"");
+    b.innerHTML=n+"<b>"+c+"</b>";
+    b.onclick=()=>{sel.has(i)?sel.delete(i):sel.add(i);buildChips()};
+    $("chips").appendChild(b);
+  });
+  updCnt();
+}
+function updCnt(){
+  const pool=Q.filter(q=>sel.has(q[0])).length;
+  $("cnt").innerHTML="";
+  [10,20,40,0].forEach(n=>{
+    const b=document.createElement("button");
+    b.textContent=n?n:"الكل ("+pool+")";
+    if(n===N)b.className="on";
+    b.onclick=()=>{N=n;updCnt()};
+    $("cnt").appendChild(b);
+  });
+}
+document.querySelectorAll("#mode button").forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m;document.querySelectorAll("#mode button").forEach(x=>x.classList.toggle("on",x===b));
+});
+
+function mk(q){
+  const opts=sh([[q[2],1],[q[3],0],[q[4],0],[q[5],0]]);
+  return {c:q[0],q:q[1],o:opts,e:q[6],n:q[7]};
+}
+function begin(items){
+  run=items;idx=0;ans=new Array(items.length).fill(null);
+  $("setup").classList.add("hide");$("result").classList.add("hide");$("quiz").classList.remove("hide");
+  show();
+}
+$("start").onclick=()=>{
+  let pool=Q.filter(q=>sel.has(q[0]));
+  if(!pool.length){alert("اختر قسماً واحداً على الأقل");return}
+  pool=sh(pool);if(N)pool=pool.slice(0,N);
+  begin(pool.map(mk));
+};
+
+function score(){return ans.reduce((s,a,i)=>s+(a!==null&&run[i].o[a][1]?1:0),0)}
+function show(){
+  const q=run[idx];
+  $("pos").textContent="السؤال "+(idx+1)+" من "+run.length;
+  $("sc").textContent=mode==="i"?"الصحيح: "+score():"";
+  $("pg").style.width=(idx/run.length*100)+"%";
+  $("ch").innerHTML=(q.n?'<span class="tag">جديد</span>':"")+CH[q.c];
+  $("qt").textContent=q.q;
+  $("exp").classList.add("hide");
+  const box=$("opts");box.innerHTML="";
+  q.o.forEach((o,i)=>{
+    const b=document.createElement("button");b.className="opt";b.textContent=o[0];
+    b.onclick=()=>pick(i);box.appendChild(b);
+  });
+  if(ans[idx]!==null)paint();
+  $("next").disabled=ans[idx]===null;
+  $("next").textContent=idx===run.length-1?"إنهاء وعرض النتيجة":"التالي";
+}
+function paint(){
+  const q=run[idx],bs=[...$("opts").children],a=ans[idx];
+  if(mode==="i"){
+    bs.forEach((b,i)=>{b.disabled=true;if(q.o[i][1])b.classList.add("ok");else if(i===a)b.classList.add("bad")});
+    $("exp").textContent=(q.o[a][1]?"إجابة صحيحة. ":"إجابة خاطئة. ")+q.e;$("exp").classList.remove("hide");
+    $("sc").textContent="الصحيح: "+score();
+  }else bs.forEach((b,i)=>b.classList.toggle("sel",i===a));
+}
+function pick(i){
+  if(mode==="i"&&ans[idx]!==null)return;
+  ans[idx]=i;paint();$("next").disabled=false;
+}
+$("next").onclick=()=>{idx<run.length-1?(idx++,show()):finish()};
+$("quit").onclick=()=>{if(confirm("إنهاء الاختبار وعرض النتيجة الحالية؟"))finish()};
+
+function finish(){
+  $("quiz").classList.add("hide");$("result").classList.remove("hide");
+  const done=run.length,right=score(),skip=ans.filter(a=>a===null).length;
+  $("rs").textContent=Math.round(right/done*100)+"%";
+  $("rd").textContent="صحيح "+right+" من "+done+(skip?" — بدون إجابة "+skip:"");
+  const by={};run.forEach((q,i)=>{by[q.c]=by[q.c]||[0,0];by[q.c][1]++;if(ans[i]!==null&&q.o[ans[i]][1])by[q.c][0]++});
+  $("byc").innerHTML=Object.keys(by).map(c=>{
+    const [r,t]=by[c];return '<div class="meta" style="color:var(--tx);padding:4px 0"><span>'+CH[c]+'</span><b class="'+(r/t>=.6?"g":"r")+'">'+r+" / "+t+"</b></div>";
+  }).join("");
+  showAllRv=false;renderRv();
+}
+function renderRv(){
+  const list=run.map((q,i)=>({q,i,a:ans[i]})).filter(x=>showAllRv||x.a===null||!x.q.o[x.a][1]);
+  $("rvt").textContent=showAllRv?"مراجعة كل الأسئلة":"مراجعة الأخطاء";
+  $("showAll").textContent=showAllRv?"عرض الأخطاء فقط":"عرض كل الأسئلة";
+  $("rv").innerHTML=list.length?list.map(x=>{
+    const c=x.q.o.find(o=>o[1])[0],u=x.a===null?"لم تُجب":x.q.o[x.a][0],ok=x.a!==null&&x.q.o[x.a][1];
+    return '<div class="rv"><div class="q">'+x.q.q+'</div><p class="a '+(ok?"g":"r")+'">إجابتك: '+u+'</p>'+(ok?"":'<p class="a g">الصحيحة: '+c+'</p>')+'<p>'+x.q.e+'</p></div>';
+  }).join(""):'<p class="g">ما في أخطاء. ممتاز.</p>';
+}
+$("showAll").onclick=()=>{showAllRv=!showAllRv;renderRv()};
+$("retryW").onclick=()=>{
+  const w=run.filter((q,i)=>ans[i]===null||!q.o[ans[i]][1]);
+  if(!w.length){alert("ما في أسئلة خاطئة");return}
+  begin(sh(w).map(q=>({...q,o:sh(q.o)})));
+};
+$("again").onclick=()=>{$("result").classList.add("hide");$("setup").classList.remove("hide");window.scrollTo(0,0)};
+buildChips();
+</script>
+</body>
+</html>
